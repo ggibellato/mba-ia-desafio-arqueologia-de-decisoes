@@ -43,7 +43,7 @@ O que a decisão trouxe ao código:
 ### Positivas
 
 - A revogação é a que a conversa de 2021 descreveu: o token fica numa linha do banco (`contexto/slack/arquitetura.md:91`).
-- Cada dispositivo tem seu token, identificado pelo nome do dispositivo enviado no login (`app/Http/Controllers/Api/V1/AuthController.php:36`).
+- Cada login gera um token próprio, rotulado com o nome do dispositivo enviado (`app/Http/Controllers/Api/V1/AuthController.php:36`).
 - O mecanismo é o oficial do Laravel, sem dependência de terceiro (`contexto/slack/arquitetura.md:92`).
 - Desde `9356b12` as chamadas autenticadas não dependem do cabeçalho `X-Clinica`: o tenant sai do dono do token. O teste de isolamento entre clínicas foi alterado nesse commit (`tests/Feature/Tenancy/IsolamentoEntreClinicasTest.php`).
 

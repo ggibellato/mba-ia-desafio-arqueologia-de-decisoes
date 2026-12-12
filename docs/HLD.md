@@ -20,7 +20,7 @@ Um monólito Laravel 10 em PHP 8.2 (`composer.json`) que serve o painel em Blade
 
 ```
 navegador (recepção) ─┐                                      ┌─> PostgreSQL (dados de todas as clínicas)
-                      ├─> nginx ─> app (PHP-FPM, Laravel) ───┼─> Redis (sessão, cache, fila)
+                      ├─> nginx ─> app (PHP-FPM, Laravel) ───┼─> Redis (sessão e cache)
 app do paciente ──────┘                                      ├─> armazenamento S3 (grava anexos, assina URLs)
                                                              └─> Sentry (erros)
 navegador ─(URL pré-assinada)─> armazenamento S3 (download direto do anexo)

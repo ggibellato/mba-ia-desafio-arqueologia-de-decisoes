@@ -6,7 +6,7 @@
 
 ## Contexto e problema
 
-No kickoff técnico de 2019-04-02, a Horalis ia guardar dados de saúde de pacientes de várias clínicas, que a LGPD (Lei Geral de Proteção de Dados) trata como dados sensíveis. Helena trouxe a orientação do advogado da empresa (Dr. Otávio): isolar os dados de cada clínica uns dos outros "da forma mais forte que for viável", para que "um erro de programação não exponha pacientes de uma clínica para outra" (`contexto/atas/2019-04-02-kickoff-tecnico.md:55`).
+No kickoff técnico de 2019-04-02, a Horalis ia guardar dados de saúde de pacientes de várias clínicas, que a LGPD (Lei Geral de Proteção de Dados Pessoais) trata como dados sensíveis. Helena trouxe a orientação do advogado da empresa (Dr. Otávio): isolar os dados de cada clínica uns dos outros "da forma mais forte que for viável", para que "um erro de programação não exponha pacientes de uma clínica para outra" (`contexto/atas/2019-04-02-kickoff-tecnico.md:55`).
 
 O banco já estava definido como PostgreSQL (`contexto/atas/2019-04-02-kickoff-tecnico.md:47`). Faltava decidir como separar as clínicas dentro dele.
 

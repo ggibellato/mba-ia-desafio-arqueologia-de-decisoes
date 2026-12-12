@@ -58,7 +58,7 @@ Os três que mais influenciaram o resultado. Nos blocos, `<repo>` é a raiz do c
 
 ### Candidatos a ADR com o histórico inteiro (`/adr-identify`, adaptado)
 
-O agente do plugin limita o `git log` a `--since="2 years ago"`, o que deixaria de fora quase todo o histórico da Horalis (2019 a 2024). O prompt padrão do comando foi estendido assim, um agente por módulo:
+O agente do plugin limita o `git log` a `--since="2 years ago"`, o que deixaria de fora quase todo o histórico da Horalis, que vai de 2019 a 2025. O prompt padrão do comando foi estendido assim, um agente por módulo:
 
 ```text
 Identify potential ADRs for the <MÓDULO> module with --output-dir=<repo>/docs/adrs
@@ -120,7 +120,7 @@ O C3 usou o mesmo prompt, com o C2 pronto como entrada extra e a ordem de usar e
 
 ## Erros da IA
 
-Foram catorze erros registrados ao longo do trabalho. Quatro estão detalhados abaixo, e os outros aparecem na tabela do fim.
+Foram catorze erros registrados ao longo do trabalho. Cinco estão detalhados abaixo (a primeira seção reúne dois casos do mesmo tipo), e os outros nove aparecem na tabela do fim.
 
 ### Afirmar que uma fonte não existe, quando ela existe (duas vezes)
 
