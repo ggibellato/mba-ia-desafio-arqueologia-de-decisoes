@@ -50,7 +50,7 @@ Componentes do container `app`, por responsabilidade:
 | Componente | Onde | O que faz |
 |---|---|---|
 | Painel | `routes/web.php`, `app/Http/Controllers/*.php`, `resources/views/`, `public/css/painel.css` | Telas Blade de agenda, agendamentos, pacientes, profissionais, anexos e lista de espera, renderizadas no servidor |
-| API v1 do app | `routes/api.php`, `app/Http/Controllers/Api/V1/`, `app/Http/Resources/AgendamentoResource.php` | Token do paciente, horários livres, agendamentos (listar, criar, cancelar) ([ADR-007](adrs/ADR-007-api-rest-versionada-na-url.md)) |
+| API v1 do app | `routes/api.php`, `app/Http/Controllers/Api/V1/`, `app/Http/Resources/AgendamentoResource.php` | Token do paciente, horários livres, agendamentos (listar, criar, reagendar, cancelar) ([ADR-007](adrs/ADR-007-api-rest-versionada-na-url.md)) |
 | Autenticação | `app/Http/Controllers/Auth/LoginController.php`, `app/Http/Controllers/Api/V1/AuthController.php` | Sessão para a equipe; token Sanctum para o paciente, criado a cada login e rotulado com o nome do dispositivo (`app/Http/Controllers/Api/V1/AuthController.php:36`) ([ADR-008](adrs/ADR-008-autenticacao-da-api-com-sanctum.md)) |
 | Isolamento entre clínicas | `app/Tenancy/`, `app/Http/Middleware/IdentificarTenant.php` | Middleware `tenant` define a clínica da requisição a partir do usuário (ou do dono do token); a trait `BelongsToTenant` aplica um escopo global por `tenant_id` e o preenche na criação ([ADR-013](adrs/ADR-013-schema-unico-com-tenant-id.md)) |
 | Agenda e disponibilidade | `app/Agenda/Disponibilidade.php`, `config/feriados.php` | Calcula horários livres a partir das faixas, bloqueios, feriados e agendamentos; usado pelo painel e pela API |

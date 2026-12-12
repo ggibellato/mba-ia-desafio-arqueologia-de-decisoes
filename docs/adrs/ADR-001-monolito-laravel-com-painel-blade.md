@@ -43,7 +43,7 @@ O que a decisão trouxe ao código:
 ### Positivas
 
 - O repositório não tem etapa de build de front-end: hoje não existem `package.json`, `webpack.mix.js` nem `resources/js`.
-- O painel permaneceu em Blade por mais de sete anos. O último commit de layout é `034da54` (2025-08-12, "style: ajustes de layout no painel").
+- O painel permaneceu em Blade por mais de seis anos. O último commit de layout é `034da54` (2025-08-12, "style: ajustes de layout no painel").
 - Quando o app do paciente surgiu, em 2021, a API foi acrescentada no mesmo monólito e o painel continuou em Blade: "tudo blade. a api mora no mesmo monolito, em routes/api.php" (`contexto/slack/arquitetura.md:82`).
 
 ### Negativas

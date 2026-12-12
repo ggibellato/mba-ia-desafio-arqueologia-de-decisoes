@@ -166,7 +166,7 @@ Foram catorze erros registrados ao longo do trabalho. Quatro estão detalhados a
 | Tratou como implementada uma trava que no Slack só foi proposta | A fonte certa é o commit `8142e75`, não o Slack | A ADR cita o commit |
 | Atribuiu ao postmortem uma menção ao mailhog | Um `grep` no postmortem não acha nada | Só o `docs/ARQUITETURA.md` cita o mailhog |
 | Contou 28 migrations | `ls database/migrations` mostra 26 | Número corrigido |
-| Inventou a relação entre a fila e a migração para a AWS, depois de ler as anotações locais | Nenhum rastro liga as duas decisões | O prompt passou a proibir a leitura das anotações |
+| Inventou a relação entre a fila e a migração para a AWS, copiando as anotações locais | Naquele momento, nenhuma fonte citada ligava as duas decisões | O prompt passou a proibir a leitura das anotações e a relação saiu. Depois, a revisão independente achou a ligação real (o supervisor do worker sai em `cad4e26`, junto com a VPS), e o `relates to` voltou com essa evidência |
 | Disse que a pasta não era um repositório git | O clone é completo, com 163 commits | Os hashes são conferidos por script |
 | O C2 omitiu `worker → Sentry` | `app/Exceptions/Handler.php:27` é código comum ao worker | Relação incluída |
 | O C3 omitiu quatro relações entre componentes | `use` e `alterarStatus` no código dos controllers | Relações incluídas |

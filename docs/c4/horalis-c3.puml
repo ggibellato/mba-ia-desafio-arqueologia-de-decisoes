@@ -21,7 +21,7 @@ System_Ext(twilio, "Twilio", "Envia SMS de fallback")
 
 Container_Boundary(app, "app (PHP-FPM, Laravel 10)") {
   Component(painel, "Painel", "routes/web.php, app/Http/Controllers/*.php, resources/views/", "Telas Blade de agenda, agendamentos, pacientes, profissionais, anexos e lista de espera")
-  Component(api, "API v1 do app", "routes/api.php, app/Http/Controllers/Api/V1/", "Token do paciente, horários livres e agendamentos (listar, criar, cancelar)")
+  Component(api, "API v1 do app", "routes/api.php, app/Http/Controllers/Api/V1/", "Token do paciente, horários livres e agendamentos (listar, criar, reagendar, cancelar)")
   Component(autenticacao, "Autenticação", "app/Http/Controllers/Auth/LoginController.php, app/Http/Controllers/Api/V1/AuthController.php", "Sessão para a equipe e token Sanctum para o paciente")
   Component(isolamento, "Isolamento entre clínicas", "app/Tenancy/, app/Http/Middleware/IdentificarTenant.php", "Middleware tenant e escopo global por tenant_id")
   Component(agenda, "Agenda e disponibilidade", "app/Agenda/Disponibilidade.php, config/feriados.php", "Calcula horários livres; usado pelo painel e pela API")
