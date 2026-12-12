@@ -1,0 +1,35 @@
+@startuml horalis-c1
+!pragma charset UTF-8
+!include <C4/C4_Context>
+
+LAYOUT_LEFT_RIGHT()
+
+title C1 • System Context - Horalis
+
+Person(equipe, "Equipe da clínica", "Recepção e profissionais que operam agenda, pacientes, anexos e lista de espera")
+Person(paciente, "Paciente", "Vê horários livres, marca, lista e cancela consultas pelo app de celular")
+
+System(horalis, "Horalis", "SaaS de agendamento para clínicas, com painel web, API para o app e lembretes de consulta")
+
+System_Ext(whatsapp, "WhatsApp (Meta)", "Canal principal dos lembretes, só para pacientes com aceite")
+System_Ext(twilio, "Twilio", "Envia o lembrete por SMS quando o WhatsApp não é possível")
+System_Ext(s3, "Armazenamento S3", "Guarda os anexos dos agendamentos")
+System_Ext(sentry, "Sentry", "Recebe os erros não tratados")
+
+Rel(equipe, horalis, "Gerencia a agenda pelo painel web")
+Rel(paciente, horalis, "Consulta horários e gerencia consultas pelo app")
+Rel(horalis, whatsapp, "Envia lembrete 24 horas antes da consulta")
+Rel(horalis, twilio, "Envia lembrete por SMS, se o WhatsApp não for possível")
+Rel(horalis, s3, "Grava anexos e assina URLs de download")
+Rel(equipe, s3, "Baixa o anexo direto por URL pré-assinada")
+Rel(horalis, sentry, "Envia erros")
+
+note right of horalis
+  Isolamento
+  • Centenas de clínicas no mesmo sistema
+  • Uma clínica não enxerga os dados de outra
+  • Dados de saúde protegidos pela LGPD (Lei Geral de Proteção de Dados Pessoais)
+end note
+
+SHOW_LEGEND()
+@enduml

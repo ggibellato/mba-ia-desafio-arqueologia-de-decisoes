@@ -1,0 +1,56 @@
+@startuml horalis-c2
+!pragma charset UTF-8
+!include <C4/C4_Container>
+
+LAYOUT_TOP_DOWN()
+
+title C2 • Container - Horalis
+
+Person(equipe, "Equipe da clínica", "Recepção e profissionais, usam o painel web pelo navegador")
+Person(paciente, "Paciente", "Usa o app de celular que consome a API v1")
+
+System_Boundary(horalis, "Horalis (docker-compose.yml)") {
+  Container(nginx, "nginx", "nginx 1.27.5", "Recebe HTTP na porta 8080, serve public/ e repassa o PHP ao app")
+  Container(app, "app", "PHP 8.2, PHP-FPM, Laravel 10", "Painel Blade, API v1 e regras de negócio")
+  Container(worker, "worker", "Laravel 10 queue:work, mesma imagem do app", "Consome a fila notificacoes e envia os lembretes")
+  Container(scheduler, "scheduler", "Laravel 10 schedule:work, mesma imagem do app", "Dispara lembretes:enfileirar a cada 10 minutos")
+  ContainerDb(postgres, "postgres", "PostgreSQL 16.15", "Banco único de todas as clínicas, com tenant_id")
+  ContainerDb(redis, "redis", "Redis 7.2.16", "Fila, cache e sessão")
+  Container(s3, "s3 (mock do AWS S3)", "adobe/s3mock 4.7.0", "Mock de S3 que simula localmente o AWS S3 dos anexos; porta 9090")
+}
+
+System_Ext(whatsapp, "WhatsApp (Meta)", "Cloud API da Meta, canal principal dos lembretes")
+System_Ext(twilio, "Twilio", "Envia SMS de fallback")
+System_Ext(sentry, "Sentry", "Rastreamento de erros")
+
+Rel(equipe, nginx, "Usa o painel web", "HTTP, porta 8080")
+Rel(paciente, nginx, "Chama a API v1 do app", "REST/JSON, HTTP")
+Rel(nginx, app, "Repassa as requisições PHP", "FastCGI")
+Rel(app, postgres, "Lê e grava os dados das clínicas", "SQL")
+Rel(app, redis, "Guarda sessão e cache", "Redis")
+Rel(app, s3, "Grava anexos e assina URLs pré-assinadas", "API S3")
+Rel(equipe, s3, "Baixa o anexo direto por URL de 10 minutos", "HTTP, porta 9090")
+Rel(app, sentry, "Envia exceções não tratadas", "SDK Sentry")
+Rel(worker, sentry, "Envia exceções dos jobs", "SDK Sentry")
+Rel(scheduler, postgres, "Seleciona agendamentos das próximas 24 horas", "SQL")
+Rel(scheduler, redis, "Enfileira um job por lembrete na fila notificacoes", "Redis")
+Rel(worker, redis, "Consome a fila notificacoes", "Redis")
+Rel(worker, postgres, "Confere o agendamento e grava lembrete_enviado_em", "SQL")
+Rel(worker, whatsapp, "Envia o lembrete a quem deu aceite", "HTTPS, Cloud API")
+Rel(worker, twilio, "Envia SMS se não houver aceite ou o WhatsApp falhar", "API Twilio")
+
+note right of s3
+  Ambiente de desenvolvimento
+  • adobe/s3mock substitui o AWS S3
+  • Bucket inicial horalis-anexos
+  • Porta 9090 exposta ao navegador
+end note
+
+note right of worker
+  Fila
+  • queue:work redis --tries=3 --timeout=60
+  • Filas notificacoes e default
+end note
+
+SHOW_LEGEND()
+@enduml
