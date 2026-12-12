@@ -1,0 +1,87 @@
+@startuml horalis-c3
+!pragma charset UTF-8
+!include <C4/C4_Component>
+
+LAYOUT_TOP_DOWN()
+
+title C3 • Component - Horalis (container app)
+
+Person(equipe, "Equipe da clínica", "Recepção e profissionais, usam o painel web pelo navegador")
+Person(paciente, "Paciente", "Usa o app de celular que consome a API v1")
+
+Container(nginx, "nginx", "nginx 1.27.5", "Recebe HTTP na porta 8080, serve public/ e repassa o PHP ao app")
+Container(scheduler, "scheduler", "Laravel 10 schedule:work, mesma imagem do app", "Dispara lembretes:enfileirar a cada 10 minutos")
+Container(worker, "worker", "Laravel 10 queue:work, mesma imagem do app", "Consome a fila notificacoes e envia os lembretes")
+ContainerDb(postgres, "postgres", "PostgreSQL 16.15", "Banco único de todas as clínicas, com tenant_id")
+ContainerDb(redis, "redis", "Redis 7.2.16", "Fila, cache e sessão")
+Container(s3, "s3 (mock do AWS S3)", "adobe/s3mock 4.7.0", "Mock de S3 que simula localmente o AWS S3 dos anexos; porta 9090")
+
+System_Ext(whatsapp, "WhatsApp (Meta)", "Cloud API da Meta, canal principal dos lembretes")
+System_Ext(twilio, "Twilio", "Envia SMS de fallback")
+
+Container_Boundary(app, "app (PHP-FPM, Laravel 10)") {
+  Component(painel, "Painel", "routes/web.php, app/Http/Controllers/*.php, resources/views/", "Telas Blade de agenda, agendamentos, pacientes, profissionais, anexos e lista de espera")
+  Component(api, "API v1 do app", "routes/api.php, app/Http/Controllers/Api/V1/", "Token do paciente, horários livres e agendamentos (listar, criar, cancelar)")
+  Component(autenticacao, "Autenticação", "app/Http/Controllers/Auth/LoginController.php, app/Http/Controllers/Api/V1/AuthController.php", "Sessão para a equipe e token Sanctum para o paciente")
+  Component(isolamento, "Isolamento entre clínicas", "app/Tenancy/, app/Http/Middleware/IdentificarTenant.php", "Middleware tenant e escopo global por tenant_id")
+  Component(agenda, "Agenda e disponibilidade", "app/Agenda/Disponibilidade.php, config/feriados.php", "Calcula horários livres; usado pelo painel e pela API")
+  Component(lembretes, "Lembretes", "app/Console/Commands/EnfileirarLembretes.php, app/Jobs/EnviarLembreteAgendamento.php, app/Lembretes/", "Seleciona, enfileira e envia lembretes pela cadeia de canais")
+  Component(anexos, "Anexos", "app/Anexos/ArmazenamentoAnexos.php, app/Http/Controllers/AnexoController.php", "Grava no S3 e entrega download por URL temporária de 10 minutos")
+  Component(cripto, "Criptografia de campo", "app/Criptografia/HashCpf.php, app/Models/Paciente.php, app/Models/Agendamento.php", "Cifra cpf e notas_clinicas e guarda cpf_hash para a busca")
+  Component(eventos, "Eventos de agenda", "app/Events/AgendamentoStatusAlterado.php, app/Listeners/", "Evento de mudança de status; listeners registram no log e marcam a lista de espera")
+  Component(relatorio, "Relatório de faltas", "app/Console/Commands/RelatorioFaltas.php", "Comando relatorios:faltas que conta faltas por profissional")
+}
+
+Rel(equipe, nginx, "Usa o painel web", "HTTP, porta 8080")
+Rel(paciente, nginx, "Chama a API v1 do app", "REST/JSON, HTTP")
+Rel(nginx, painel, "Repassa as requisições do painel", "FastCGI")
+Rel(nginx, api, "Repassa as requisições da API", "FastCGI")
+
+Rel(painel, autenticacao, "Exige sessão da equipe", "middleware auth")
+Rel(painel, isolamento, "Exige a clínica do usuário logado", "middleware tenant")
+Rel(painel, agenda, "Consulta horários livres")
+Rel(painel, postgres, "Grava o agendamento", "SQL")
+Rel(painel, anexos, "Envia e pede o download de anexos", "chamada PHP")
+Rel(painel, cripto, "Busca paciente pelo cpf_hash", "chamada PHP")
+Rel(painel, eventos, "Muda o status do agendamento e dispara o evento", "evento Laravel")
+
+Rel(api, autenticacao, "Emite e valida o token do paciente", "Sanctum, Bearer")
+Rel(api, isolamento, "Exige a clínica do dono do token", "middleware tenant")
+Rel(api, agenda, "Consulta horários livres")
+Rel(api, postgres, "Grava agendamento com trava no profissional", "SQL")
+Rel(api, eventos, "Cancela ou reagenda e dispara o evento", "evento Laravel")
+
+Rel(autenticacao, redis, "Guarda a sessão da equipe", "Redis")
+Rel(autenticacao, postgres, "Guarda os tokens Sanctum", "SQL")
+Rel(isolamento, postgres, "Filtra consultas por tenant_id", "SQL, escopo global")
+Rel(agenda, postgres, "Lê faixas, bloqueios e agendamentos", "SQL")
+
+Rel(scheduler, lembretes, "Dispara lembretes:enfileirar a cada 10 minutos", "schedule:work")
+Rel(lembretes, postgres, "Seleciona agendamentos das próximas 24 horas e grava lembrete_enviado_em", "SQL")
+Rel(lembretes, redis, "Enfileira um job por lembrete na fila notificacoes", "Redis")
+Rel(worker, lembretes, "Consome o job e envia o lembrete", "queue:work")
+Rel(lembretes, whatsapp, "Envia o lembrete a quem deu aceite", "HTTPS, Cloud API")
+Rel(lembretes, twilio, "Envia SMS se não houver aceite ou o WhatsApp falhar", "API Twilio")
+
+Rel(anexos, s3, "Grava anexos e assina URLs pré-assinadas", "API S3")
+Rel(equipe, s3, "Baixa o anexo direto por URL de 10 minutos", "HTTP, porta 9090")
+
+Rel(cripto, postgres, "Grava cpf e notas_clinicas cifrados e o cpf_hash", "SQL")
+Rel(eventos, postgres, "Marca a lista de espera (avisado_em)", "SQL")
+Rel(relatorio, postgres, "Conta faltas por profissional", "SQL")
+
+note right of lembretes
+  Cadeia de canais
+  • WhatsApp para quem deu aceite
+  • SMS Twilio se não houver aceite ou falhar
+  • Trava de uma hora no cache por agendamento
+end note
+
+note right of isolamento
+  Isolamento
+  • Escopo global por tenant_id
+  • Preenche tenant_id na criação
+end note
+
+SHOW_LEGEND()
+@enduml
